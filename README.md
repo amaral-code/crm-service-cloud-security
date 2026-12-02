@@ -1,5 +1,7 @@
 # Atendimento e segurança da org no Salesforce · NovaTech
 
+[![CI](https://github.com/amaral-code/crm-service-cloud-security/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/crm-service-cloud-security/actions/workflows/ci.yml) [![Release](https://github.com/amaral-code/crm-service-cloud-security/actions/workflows/release.yml/badge.svg)](https://github.com/amaral-code/crm-service-cloud-security/actions/workflows/release.yml) [![Versão](https://img.shields.io/github/v/release/amaral-code/crm-service-cloud-security)](https://github.com/amaral-code/crm-service-cloud-security/releases)
+
 [English below](#english)
 
 Módulo de atendimento (Service Cloud) e modelo de segurança da org da NovaTech para três times: **Vendas, Suporte e Diretoria**. Tudo em código: filas, regras de atribuição e escalonamento, pesquisa de satisfação em Flow, OWD, papéis, perfis, conjuntos de permissões e regras de compartilhamento. É o projeto 04 da série: roda na org do [CRM de vendas](https://github.com/amaral-code/crm-sales-cloud-b2b) (02), com os dados migrados pelo [projeto 03](https://github.com/amaral-code/crm-data-migration) e os chamados do [gerador](https://github.com/amaral-code/novatech-data-generator) (01).
@@ -85,6 +87,25 @@ python -m atendimento acesso --org novatech   # docs/matriz-de-acesso.md
 ```
 
 O OWD precisa terminar o recálculo antes dos papéis: na primeira vez, aplique `objects/` sozinho e espere as 4 entidades aparecerem como privadas. A org precisa do CRM do projeto 02 (o modo migração e os campos de conta) e dos dados do projeto 03.
+
+## CI/CD
+
+| Workflow | Quando | O que faz |
+| --- | --- | --- |
+| CI (`ci.yml`) | push e pull request | lint com ruff; testes dos metadados e conversão do manifesto para o formato de deploy |
+| Release (`release.yml`) | tag `v*` | roda os testes de novo, gera o pacote de metadados pronto para implantar e publica a release sozinho |
+| Deploy (`deploy.yml`) | push na main que mexe em metadado; manual | deploy de teste na org (`--dry-run`, não grava); o manual com `implantar` grava |
+| Dependabot | todo mês | pull request para atualizar actions e dependências; o CI decide se entra |
+
+Nova versão: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+O deploy entra na org pelo segredo `SF_AUTH_URL` do repositório. Para criar, com a org já conectada na Salesforce CLI (a URL vai direto da CLI para o GitHub, sem aparecer na tela):
+
+```bash
+sf org display --target-org novatech --verbose --json | python -c "import json,sys; print(json.load(sys.stdin)['result']['sfdxAuthUrl'], end='')" | gh secret set SF_AUTH_URL -R amaral-code/crm-service-cloud-security
+```
+
+Sem o segredo, o workflow avisa e não falha.
 
 ## Estrutura
 

@@ -3,7 +3,6 @@
 O dono segue a mesma regra de atribuição da org (prioridade antes do tipo): o chamado fechado
 fica com o atendente daquela fila; o aberto fica na fila, como um caso novo ficaria.
 """
-from pathlib import Path
 
 import pandas as pd
 from novatech.config import Config
