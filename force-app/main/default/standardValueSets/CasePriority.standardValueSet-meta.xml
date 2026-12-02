@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Urgente</fullName>
+        <default>false</default>
+        <label>Urgente</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Alta</fullName>
+        <default>false</default>
+        <label>Alta</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Média</fullName>
+        <default>true</default>
+        <label>Média</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Baixa</fullName>
+        <default>false</default>
+        <label>Baixa</label>
+    </standardValue>
+</StandardValueSet>

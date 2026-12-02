@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Nota_de_1_a_5</fullName>
+    <active>true</active>
+    <description>A pesquisa é de 1 a 5. Respeita o modo migração do projeto 02.</description>
+    <errorConditionFormula>NOT($Permission.Modo_Migracao) &amp;&amp; NOT(ISBLANK(Nota_de_Satisfacao__c)) &amp;&amp; (Nota_de_Satisfacao__c &lt; 1 || Nota_de_Satisfacao__c &gt; 5)</errorConditionFormula>
+    <errorDisplayField>Nota_de_Satisfacao__c</errorDisplayField>
+    <errorMessage>A nota de satisfação vai de 1 a 5.</errorMessage>
+</ValidationRule>

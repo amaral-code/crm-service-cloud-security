@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Cobrança</fullName>
+        <default>false</default>
+        <label>Cobrança</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Usabilidade</fullName>
+        <default>false</default>
+        <label>Usabilidade</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Desempenho</fullName>
+        <default>false</default>
+        <label>Desempenho</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Integração</fullName>
+        <default>false</default>
+        <label>Integração</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Erro</fullName>
+        <default>false</default>
+        <label>Erro</label>
+    </standardValue>
+</StandardValueSet>

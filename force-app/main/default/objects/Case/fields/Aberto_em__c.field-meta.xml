@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Aberto_em__c</fullName>
+    <description>Abertura real do chamado. A carga grava; CreatedDate não aceita carga.</description>
+    <inlineHelpText>Abertura real do chamado. A carga grava; CreatedDate não aceita carga.</inlineHelpText>
+    <label>Aberto em</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

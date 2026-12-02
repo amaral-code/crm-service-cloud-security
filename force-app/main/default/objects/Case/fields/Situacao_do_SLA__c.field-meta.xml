@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Situacao_do_SLA__c</fullName>
+    <description>Fechado: Cumprido ou Estourado. Aberto: No prazo ou Estourado.</description>
+    <externalId>false</externalId>
+    <formula>IF(IsClosed, IF(BLANKVALUE(Fechado_em__c, ClosedDate) &lt;= Prazo_do_SLA__c, &quot;Cumprido&quot;, &quot;Estourado&quot;), IF(NOW() &gt; Prazo_do_SLA__c, &quot;Estourado&quot;, &quot;No prazo&quot;))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Fechado: Cumprido ou Estourado. Aberto: No prazo ou Estourado.</inlineHelpText>
+    <label>Situação do SLA</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
