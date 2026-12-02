@@ -29,6 +29,12 @@
         <name>EscalationRule</name>
     </types>
     <types>
+        <members>Alerta_de_Nota_Baixa</members>
+        <members>Pedir_Pesquisa_de_Satisfacao</members>
+        <members>Pesquisa_de_Satisfacao</members>
+        <name>Flow</name>
+    </types>
+    <types>
         <members>Case-Case Layout</members>
         <name>Layout</name>
     </types>
@@ -42,6 +48,10 @@
         <members>Suporte_Prioritario</members>
         <members>Suporte_Tecnico</members>
         <name>Queue</name>
+    </types>
+    <types>
+        <members>Case.Registrar_Satisfacao</members>
+        <name>QuickAction</name>
     </types>
     <types>
         <members>CaseOrigin</members>
