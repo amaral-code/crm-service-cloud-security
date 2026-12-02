@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # metadados, regra de atribuição em Python contra o XML, carga e matriz: sem org
+      - run: pytest -q
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global @salesforce/cli
+      # o mesmo passo que o deploy faz antes de enviar: peça do manifesto sem arquivo quebra aqui
+      - name: Converter o manifesto para o formato de deploy
+        run: sf project convert source --manifest manifest/package.xml --output-dir mdapi

@@ -5,10 +5,6 @@
         <name>AssignmentRule</name>
     </types>
     <types>
-        <members>Case.Atribuicao_por_Prioridade_e_Tipo</members>
-        <name>AssignmentRule</name>
-    </types>
-    <types>
         <members>Case.Aberto_em__c</members>
         <members>Case.Comentario_da_Pesquisa__c</members>
         <members>Case.Fechado_em__c</members>
@@ -31,10 +27,6 @@
         <members>NovaTech_Suporte/</members>
         <members>NovaTech_Suporte/Painel_do_suporte</members>
         <name>Dashboard</name>
-    </types>
-    <types>
-        <members>Case.Escalonamento_por_SLA</members>
-        <name>EscalationRule</name>
     </types>
     <types>
         <members>Case.Escalonamento_por_SLA</members>
@@ -98,11 +90,6 @@
         <members>Account.Contas_para_o_Suporte</members>
         <members>Case.Casos_entre_Atendentes</members>
         <name>SharingOwnerRule</name>
-    </types>
-    <types>
-        <members>Account</members>
-        <members>Case</members>
-        <name>SharingRules</name>
     </types>
     <types>
         <members>CaseOrigin</members>

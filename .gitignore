@@ -55,3 +55,6 @@ mdapi/
 # Python
 .venv/
 saida/
+mdapi/
+__pycache__/
+.pytest_cache/
