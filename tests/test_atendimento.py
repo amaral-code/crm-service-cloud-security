@@ -62,13 +62,13 @@ def test_horario_de_brasilia_vai_em_utc():
 
 
 def test_usuarios_novos():
-    df = usuarios.novos_usuarios("00Dak00000vdunGEAQ", {p: p for p in ["NovaTech Diretoria", "NovaTech Suporte"]},
+    df = usuarios.novos_usuarios("00D000000000001AAA", {p: p for p in ["NovaTech Diretoria", "NovaTech Suporte"]},
                                  {p.papel: p.papel for p in usuarios.NOVOS})
     assert len(df) == 9 and df["Username"].is_unique and df["CommunityNickname"].is_unique
     assert df["Alias"].str.len().max() <= 8
     assert df["Email"].str.endswith(".example").all()  # nenhum e-mail chega a alguém
     assert (df["UserPermissionsSFContentUser"] == "false").all()  # a licença de Content acaba na Developer Edition
-    assert df["Username"].str.endswith("@novatech-ungeaq.example").all()
+    assert df["Username"].str.endswith("@novatech-001aaa.example").all()
 
 
 def test_todos_os_papeis_dos_vendedores_existem():
@@ -92,3 +92,26 @@ def test_matriz_marca_o_que_nao_bate(monkeypatch, tmp_path):
 
 def test_lista_soql_escapa_aspa():
     assert lista_soql(["D'AVILA"]) == r"'D\'AVILA'"
+
+
+@pytest.mark.parametrize("ja_tinha", [False, True])
+def test_carga_so_desliga_o_modo_migracao_que_ela_ligou(monkeypatch, tmp_path, ja_tinha):
+    import atendimento.__main__ as m
+    chamadas = []
+    monkeypatch.setattr(m.casos, "preparar", lambda dados: pd.DataFrame({"_dono": ["FILA:Suporte_Geral"]}))
+    monkeypatch.setattr(m, "em_lote", lambda *a, **k: {"processados": 1, "falhas": 0, "motivos": {}})
+
+    def consulta(org, soql, pasta):
+        if "PermissionSetAssignment" in soql:
+            return [{"Id": "0Pa1"}] if ja_tinha or ("assign" in chamadas) else []
+        return [{"DeveloperName": "Suporte_Geral", "Id": "00G1", "FederationIdentifier": "x"}]
+
+    def sf(*args, pasta):
+        chamadas.append(args[1])
+        return {"result": {"username": "admin@org.example"}}
+
+    monkeypatch.setattr(m, "consulta", consulta)
+    monkeypatch.setattr(m, "sf", sf)
+    m.carregar_casos("org", tmp_path, None)
+    # quem já estava em modo migração continua nele; quem não estava sai como entrou
+    assert chamadas == (["display"] if ja_tinha else ["display", "assign", "delete"])

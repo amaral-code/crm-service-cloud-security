@@ -8,7 +8,7 @@ from novatech.config import Config
 from novatech.generate import generate
 
 from . import casos, usuarios
-from .cli import consulta, em_lote, sf
+from .cli import consulta, em_lote, lista_soql, sf
 
 RAIZ = Path(__file__).resolve().parents[1]
 MODO_MIGRACAO = "NovaTech_Migracao"  # conjunto do projeto 02
@@ -23,15 +23,20 @@ def carregar_casos(org: str, pasta: Path, dados) -> dict:
     dono = df.pop("_dono")
     df["OwnerId"] = dono.map(lambda d: filas[d[5:]] if d.startswith("FILA:") else ids[d])
     eu = sf("org", "display", "--target-org", org, pasta=pasta)["result"]["username"]
-    sf("org", "assign", "permset", "--name", MODO_MIGRACAO, "--target-org", org, pasta=pasta)
+    soql = (f"SELECT Id FROM PermissionSetAssignment WHERE PermissionSet.Name = '{MODO_MIGRACAO}' "
+            f"AND Assignee.Username = {lista_soql([eu])}")
+    # só tira o modo migração se foi esta carga que o ligou: quem já estava migrando continua
+    ja_tinha = bool(consulta(org, soql, pasta))
+    if not ja_tinha:
+        sf("org", "assign", "permset", "--name", MODO_MIGRACAO, "--target-org", org, pasta=pasta)
     try:
         # histórico não passa por regra do dia a dia nem cria tarefa de pesquisa
         return em_lote(org, "upsert", "Case", df, pasta, "ID_NovaTech__c")
     finally:
-        for a in consulta(org, f"SELECT Id FROM PermissionSetAssignment WHERE PermissionSet.Name = '{MODO_MIGRACAO}' "
-                               f"AND Assignee.Username = '{eu}'", pasta):
-            sf("data", "delete", "record", "--sobject", "PermissionSetAssignment", "--record-id", a["Id"],
-               "--target-org", org, pasta=pasta)
+        if not ja_tinha:
+            for a in consulta(org, soql, pasta):
+                sf("data", "delete", "record", "--sobject", "PermissionSetAssignment", "--record-id", a["Id"],
+                   "--target-org", org, pasta=pasta)
 
 
 def main(argv=None):
@@ -41,12 +46,11 @@ def main(argv=None):
     p.add_argument("--org", required=True)
     a = p.parse_args(argv)
     pasta = RAIZ / "saida"
-    dados = generate(Config())
     if a.comando == "usuarios":
-        ids = usuarios.preparar(a.org, dados["sales_reps"], pasta)
+        ids = usuarios.preparar(a.org, generate(Config())["sales_reps"], pasta)
         print(f"{len(ids)} usuários NovaTech no lugar")
     elif a.comando == "casos":
-        print(carregar_casos(a.org, pasta, dados))
+        print(carregar_casos(a.org, pasta, generate(Config())))
     else:
         from . import acesso
         (RAIZ / "docs/matriz-de-acesso.md").write_text(acesso.matriz_md(a.org, pasta), encoding="utf-8", newline="\n")

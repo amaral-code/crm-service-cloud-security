@@ -42,19 +42,10 @@ $RECYCLE.BIN/
 # Local environment variables
 .env
 
-# Python Salesforce Functions
-**/__pycache__/
-**/.venv/
-**/venv/
-
-# Python e saída do convert do CI
+# Python, saída da CLI e do convert do CI
+.venv/
+venv/
 __pycache__/
 .pytest_cache/
-mdapi/
-
-# Python
-.venv/
 saida/
 mdapi/
-__pycache__/
-.pytest_cache/
