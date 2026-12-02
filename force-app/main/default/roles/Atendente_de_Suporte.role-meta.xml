@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Role xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseAccessLevel>Read</caseAccessLevel>
+    <contactAccessLevel>Edit</contactAccessLevel>
+    <description>Atende os casos das filas.</description>
+    <mayForecastManagerShare>false</mayForecastManagerShare>
+    <name>Atendente de suporte</name>
+    <opportunityAccessLevel>None</opportunityAccessLevel>
+    <parentRole>Supervisor_de_Suporte</parentRole>
+</Role>

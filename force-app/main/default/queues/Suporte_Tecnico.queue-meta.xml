@@ -3,6 +3,12 @@
     <doesIncludeBosses>true</doesIncludeBosses>
     <doesSendEmailToMembers>false</doesSendEmailToMembers>
     <name>Suporte técnico</name>
+    <queueMembers>
+        <roles>
+            <role>Atendente_de_Suporte</role>
+            <role>Supervisor_de_Suporte</role>
+        </roles>
+    </queueMembers>
     <queueSobject>
         <sobjectType>Case</sobjectType>
     </queueSobject>

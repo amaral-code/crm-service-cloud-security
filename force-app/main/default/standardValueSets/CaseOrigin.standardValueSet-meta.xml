@@ -3,7 +3,7 @@
     <sorted>false</sorted>
     <standardValue>
         <fullName>E-mail</fullName>
-        <default>true</default>
+        <default>false</default>
         <label>E-mail</label>
     </standardValue>
     <standardValue>

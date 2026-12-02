@@ -15,7 +15,7 @@ Nos 2.133 chamados do gerador, **o urgente demora mais que o de prioridade baixa
 | Status (`CaseStatus`) | Novo (padrão), Em atendimento, Aguardando cliente, Escalado, **Resolvido** (fechado) |
 | Prioridade (`CasePriority`) | Urgente, Alta, Média (padrão), Baixa |
 | Tipo (`CaseType`) | Cobrança, Usabilidade, Desempenho, Integração, Erro: as 5 categorias do gerador |
-| Origem (`CaseOrigin`) | E-mail, Telefone, Portal, Chat |
+| Origem (`CaseOrigin`) | E-mail, Telefone, Portal, Chat; sem padrão: o gerador não registra o canal, e um padrão marcaria os 2.133 casos migrados como e-mail |
 
 ### Campos
 
@@ -111,7 +111,8 @@ Quem está acima vê o que é de quem está abaixo. Vendedor de uma região não
 | --- | --- | --- | --- |
 | `Contas_para_o_Suporte` (Conta) | Diretor comercial e abaixo | Diretor de atendimento e abaixo | leitura (casos e contatos: leitura; oportunidades: nenhum) |
 | `Casos_entre_Atendentes` (Caso) | Atendente de suporte | Atendente de suporte | leitura e gravação: um cobre o outro |
-| `Casos_para_Vendas` (Caso) | Diretor de atendimento e abaixo | Diretor comercial e abaixo | leitura |
+
+O vendedor lê os casos **das contas dele**, pelo acesso a casos do papel (leitura), e não por regra: uma regra "casos para vendas" abriria todo caso do suporte para todo vendedor, mais do que o trabalho pede. O mesmo vale para a oportunidade: o papel do suporte tem acesso nenhum às oportunidades das contas.
 
 ## 5. Usuários
 

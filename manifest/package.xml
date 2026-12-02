@@ -21,6 +21,13 @@
         <name>CustomField</name>
     </types>
     <types>
+        <members>Account</members>
+        <members>Case</members>
+        <members>Lead</members>
+        <members>Opportunity</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
         <members>Case.Escalonamento_por_SLA</members>
         <name>EscalationRule</name>
     </types>
@@ -39,8 +46,16 @@
         <name>Layout</name>
     </types>
     <types>
+        <members>NovaTech_Atendimento_Leitura</members>
+        <members>NovaTech_Diretoria</members>
         <members>NovaTech_Suporte</members>
         <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>NovaTech Diretoria</members>
+        <members>NovaTech Suporte</members>
+        <members>NovaTech Vendas</members>
+        <name>Profile</name>
     </types>
     <types>
         <members>Suporte_Financeiro</members>
@@ -52,6 +67,29 @@
     <types>
         <members>Case.Registrar_Satisfacao</members>
         <name>QuickAction</name>
+    </types>
+    <types>
+        <members>Atendente_de_Suporte</members>
+        <members>CEO</members>
+        <members>Diretor_Comercial</members>
+        <members>Diretor_de_Atendimento</members>
+        <members>Gerente_Comercial</members>
+        <members>Supervisor_de_Suporte</members>
+        <members>Vendedores_Centro_Oeste</members>
+        <members>Vendedores_Nordeste</members>
+        <members>Vendedores_Norte</members>
+        <members>Vendedores_Sul</members>
+        <name>Role</name>
+    </types>
+    <types>
+        <members>Account.Contas_para_o_Suporte</members>
+        <members>Case.Casos_entre_Atendentes</members>
+        <name>SharingOwnerRule</name>
+    </types>
+    <types>
+        <members>Account</members>
+        <members>Case</members>
+        <name>SharingRules</name>
     </types>
     <types>
         <members>CaseOrigin</members>

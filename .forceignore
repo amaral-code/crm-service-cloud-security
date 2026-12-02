@@ -12,3 +12,26 @@ package.xml
 **/__tests__/**
 
 node_modules/
+
+# Objetos padrão: este projeto só cuida do OWD (o .object-meta.xml) e dos campos e da regra do
+# caso que ele criou. O retrieve de um objeto padrão traz o objeto inteiro (campos padrão, botões,
+# visões e os campos de exemplo da org); nada disso é deste projeto.
+**/objects/Account/*/**
+**/objects/Opportunity/*/**
+**/objects/Lead/*/**
+**/objects/Case/compactLayouts/**
+**/objects/Case/listViews/**
+**/objects/Case/webLinks/**
+**/objects/Case/recordTypes/**
+**/objects/Case/businessProcesses/**
+**/objects/Case/fieldSets/**
+**/objects/Case/fields/**
+!**/objects/Case/fields/ID_NovaTech__c.field-meta.xml
+!**/objects/Case/fields/Aberto_em__c.field-meta.xml
+!**/objects/Case/fields/Fechado_em__c.field-meta.xml
+!**/objects/Case/fields/Prazo_do_SLA__c.field-meta.xml
+!**/objects/Case/fields/Horas_ate_Resolver__c.field-meta.xml
+!**/objects/Case/fields/Situacao_do_SLA__c.field-meta.xml
+!**/objects/Case/fields/Nota_de_Satisfacao__c.field-meta.xml
+!**/objects/Case/fields/Comentario_da_Pesquisa__c.field-meta.xml
+!**/objects/Case/fields/Pesquisa_Respondida_em__c.field-meta.xml

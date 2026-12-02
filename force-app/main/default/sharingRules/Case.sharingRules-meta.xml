@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>Casos_entre_Atendentes</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Um atendente cobre o caso do outro (férias, troca de turno).</description>
+        <label>Casos entre atendentes</label>
+        <sharedTo>
+            <role>Atendente_de_Suporte</role>
+        </sharedTo>
+        <sharedFrom>
+            <role>Atendente_de_Suporte</role>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>
