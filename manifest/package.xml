@@ -28,6 +28,11 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>NovaTech_Suporte/</members>
+        <members>NovaTech_Suporte/Painel_do_suporte</members>
+        <name>Dashboard</name>
+    </types>
+    <types>
         <members>Case.Escalonamento_por_SLA</members>
         <name>EscalationRule</name>
     </types>
@@ -67,6 +72,14 @@
     <types>
         <members>Case.Registrar_Satisfacao</members>
         <name>QuickAction</name>
+    </types>
+    <types>
+        <members>NovaTech_Suporte/</members>
+        <members>NovaTech_Suporte/Casos_abertos_por_fila</members>
+        <members>NovaTech_Suporte/Casos_por_atendente</members>
+        <members>NovaTech_Suporte/SLA_por_prioridade</members>
+        <members>NovaTech_Suporte/Satisfacao_por_categoria</members>
+        <name>Report</name>
     </types>
     <types>
         <members>Atendente_de_Suporte</members>
