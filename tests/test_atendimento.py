@@ -115,3 +115,15 @@ def test_carga_so_desliga_o_modo_migracao_que_ela_ligou(monkeypatch, tmp_path, j
     m.carregar_casos("org", tmp_path, None)
     # quem já estava em modo migração continua nele; quem não estava sai como entrou
     assert chamadas == (["display"] if ja_tinha else ["display", "assign", "delete"])
+
+
+@pytest.mark.parametrize("org_tem_o_14", [True, False])
+def test_diretoria_recebe_a_leitura_do_score_so_se_existir(org_tem_o_14):
+    existentes = {p.id: "U-" + p.id for p in usuarios.NOVOS} | {"REP-000001": "U-REP"}
+    conjuntos = {c: "PS-" + c for c in ("NovaTech_Atendimento_Leitura", "NovaTech_Diretoria", "NovaTech_Suporte")}
+    if org_tem_o_14:
+        conjuntos["NovaTech_Score_Leitura"] = "PS-SCORE"
+    querem = usuarios.atribuicoes(existentes, ["REP-000001"], conjuntos)
+    com_score = {u for u, c in querem if c == "PS-SCORE"}
+    diretoria = {"U-" + p.id for p in usuarios.NOVOS if p.conjunto == "NovaTech_Diretoria"}
+    assert com_score == (diretoria if org_tem_o_14 else set())

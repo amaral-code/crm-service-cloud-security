@@ -46,6 +46,10 @@ PAPEL_DA_REGIAO = {"Norte": "Vendedores_Norte", "Nordeste": "Vendedores_Nordeste
                    "Centro-Oeste": "Vendedores_Centro_Oeste", "Sul": "Vendedores_Sul"}
 
 
+# conjuntos só de leitura de outros projetos que a diretoria recebe quando existem na org
+LEITURA_DA_DIRETORIA = ("NovaTech_Score_Leitura",)   # projeto 14: score, faixa, motivos e data
+
+
 def _sem_acento(t: str) -> str:
     import unicodedata
     return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn").lower()
@@ -67,6 +71,18 @@ def novos_usuarios(org_id: str, perfis: dict, papeis: dict) -> pd.DataFrame:
             "EmailEncodingKey": "UTF-8", "UserPermissionsSFContentUser": "false",
         })
     return pd.DataFrame(linhas)
+
+
+def atribuicoes(existentes: dict, rep_ids, conjuntos: dict) -> list[tuple[str, str]]:
+    """(usuário, conjunto) que cada um precisa: vendas ganha a leitura do atendimento; cada novo, o do seu time.
+
+    A diretoria lê todos os campos, inclusive os que outros projetos criam depois. O campo é do
+    projeto que o criou, e o conjunto de leitura também: aqui só se atribui o que existir na org."""
+    querem = [(existentes[r], conjuntos["NovaTech_Atendimento_Leitura"]) for r in rep_ids]
+    querem += [(existentes[p.id], conjuntos[p.conjunto]) for p in NOVOS]
+    querem += [(existentes[p.id], conjuntos[c]) for p in NOVOS if p.conjunto == "NovaTech_Diretoria"
+               for c in LEITURA_DA_DIRETORIA if c in conjuntos]
+    return querem
 
 
 def preparar(org: str, vendedores: pd.DataFrame, pasta: Path) -> dict[str, str]:
@@ -102,8 +118,7 @@ def preparar(org: str, vendedores: pd.DataFrame, pasta: Path) -> dict[str, str]:
 
     # conjuntos de permissões: vendas ganha a leitura do atendimento; cada novo, o do seu time
     conjuntos = {r["Name"]: r["Id"] for r in consulta(org, "SELECT Id, Name FROM PermissionSet WHERE Name LIKE 'NovaTech%'", pasta)}
-    querem = [(existentes[r], conjuntos["NovaTech_Atendimento_Leitura"]) for r in vendedores["rep_id"]]
-    querem += [(existentes[p.id], conjuntos[p.conjunto]) for p in NOVOS]
+    querem = atribuicoes(existentes, vendedores["rep_id"], conjuntos)
     tem = {(r["AssigneeId"], r["PermissionSetId"]) for r in consulta(
         org, f"SELECT AssigneeId, PermissionSetId FROM PermissionSetAssignment WHERE PermissionSetId IN "
              f"({lista_soql(set(conjuntos.values()))})", pasta)}
