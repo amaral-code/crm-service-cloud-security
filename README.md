@@ -11,7 +11,7 @@
 1. **Problema:** no suporte, o caso urgente demorava mais que o de prioridade baixa (só 30,2% dentro do SLA de 8 h). E na org todo mundo via tudo: vendedor abria a oportunidade do colega, suporte via quanto o cliente paga.
 2. **Decisão:** OWD privado e abrir só pelo papel ou por regra com nome; perfil mínimo (19 ou 20 permissões, contra 50 do padrão) e campos por conjunto de permissões; fila prioritária **antes** do tipo; tudo sem Omni-Channel nem Entitlements, que são licença para um time de 6.
 3. **Engenharia:** metadado versionado, 60+ testes sem org, e duas perguntas à org que só leem: a **matriz** (34 perguntas com o esperado; sai com 1 se alguma não bater) e a **varredura** (tudo o que 5 pessoas podem nos 8 objetos, para o diff mostrar o que ninguém perguntou).
-4. **Prova:** a separação entre times bate na org; o escalonamento foi visto acontecer sozinho, 33 minutos depois de o caso abrir.
+4. **Prova:** **34 de 34** perguntas de acesso batem na org; o escalonamento foi visto acontecer sozinho, 33 minutos depois de o caso abrir.
 5. **O que deu errado:** permissão no Salesforce **só soma**. O perfil dizia "vendedor só lê a assinatura", mas um conjunto do projeto 02 somava editar e apagar: **o vendedor mexia no MRR pelo qual é medido**, nas datas que disparam o alerta de oportunidade parada e nas entradas do score. E o atendente podia voltar a data de abertura do caso e transformar um SLA estourado em cumprido.
 
 ## Onde ele entra
@@ -77,7 +77,7 @@ A especificação completa, com cada nome de API, está em [`docs/especificacao.
 
 **Segurança provada pela própria org**, não por print. `UserRecordAccess` responde, para um usuário e um registro, se ele lê e se edita; objetos e campos saem das permissões **somadas** de todos os conjuntos do usuário.
 
-- [`docs/matriz-de-acesso.md`](docs/matriz-de-acesso.md): 34 perguntas com o esperado da especificação. Em 02/12, 22 de 22. Em 10/12, com as perguntas novas, **23 de 34**: os achados abaixo.
+- [`docs/matriz-de-acesso.md`](docs/matriz-de-acesso.md): 34 perguntas com o esperado da especificação. Em 02/12, 22 de 22. Em 10/12, com as perguntas novas, **23 de 34**; depois de corrigir e implantar, **34 de 34**.
 - [`docs/varredura-de-acesso.md`](docs/varredura-de-acesso.md): tudo o que atendente, supervisor, vendedor, diretor e CEO podem nos 8 objetos, sem esperado. É ela que mostrou o que nenhuma pergunta cobria.
 
 | Pergunta | Na org |
@@ -87,8 +87,8 @@ A especificação completa, com cada nome de API, está em [`docs/especificacao.
 | Atendente lê a conta do cliente? E a oportunidade? E o MRR? | sim; não; não |
 | Atendente edita o caso do colega? Supervisor, o do atendente? | sim; sim |
 | Diretoria lê qualquer oportunidade? Edita? | sim; não |
-| Vendedor muda o MRR da assinatura? Apaga a assinatura? | **sim; sim** (corrigido no git, implantação pendente) |
-| Atendente volta a data de abertura do caso? | **sim** (corrigido no git, implantação pendente) |
+| Vendedor muda o MRR da assinatura? Apaga a assinatura? | não; não (era sim; sim até 10/12) |
+| Atendente volta a data de abertura do caso? | não (era sim até 10/12) |
 
 **Atendimento**, com os 2.133 chamados carregados (0 falhas, sem criar nenhuma tarefa de pesquisa):
 
@@ -107,7 +107,7 @@ Testado na org: urgente de cobrança foi para a fila prioritária (a prioridade 
 
 | Achado | Como apareceu | O que foi feito |
 | --- | --- | --- |
-| **O vendedor editava e apagava a assinatura, e com ela o MRR da conta** | matriz de 10/12/2026 | o perfil dizia "ler", mas o conjunto `NovaTech_Vendas` (projeto 02) somava criar, editar e apagar. Passou a só ler, com teste |
+| **O vendedor editava e apagava a assinatura, e com ela o MRR da conta** | matriz de 10/12/2026 | o perfil dizia "ler", mas o conjunto `NovaTech_Vendas` (projeto 02) somava criar, editar e apagar. Passou a só ler, com teste, e implantado |
 | **O vendedor editava a chave da migração, a data de entrada na etapa, a marca do alerta de parada e as entradas do score** | varredura de 10/12/2026 | mudar a chave faz a próxima carga do projeto 03 duplicar; voltar a data cala o alerta; visitas e demonstração inflam o próprio lead. Os 10 campos passaram a só leitura para o vendedor; os Flows que os mantêm rodam no contexto do sistema e continuam gravando |
 | **O atendente editava a data de abertura do caso** | a mesma varredura | a abertura é a base do SLA: voltá-la transformava estourado em cumprido. Abertura, fechamento e chave da migração passaram a só leitura para o suporte |
 | **A diretoria não lia faixa e motivos do score** | matriz | a diretoria recebe o conjunto de leitura do projeto 14 quando ele existe na org; o campo e a leitura continuam sendo de lá |
@@ -190,10 +190,10 @@ tests/                metadados, regra de atribuição contra o XML, carga e mat
 1. **Problem:** urgent cases took longer than low-priority ones (only 30.2% within the 8 h SLA), and everyone saw everything: reps opened each other's deals, support saw what each customer pays.
 2. **Decision:** private OWD opened only by role or a named sharing rule; minimal profiles (19 or 20 system permissions vs 50) with fields in permission sets; the priority queue **before** case type; no Omni-Channel or Entitlements, which are licences for a team of 6.
 3. **Engineering:** versioned metadata, 60+ org-free tests, and two read-only checks: the **matrix** (34 questions with expected answers, exits 1 on any mismatch) and the **sweep** (everything 5 people can do on 8 objects, so a diff shows what nobody asked about).
-4. **Proof:** team separation holds in the org; escalation was observed happening on its own 33 minutes after a case opened.
+4. **Proof:** **34 of 34** access questions hold in the org; escalation was observed happening on its own 33 minutes after a case opened.
 5. **What went wrong:** Salesforce permissions **only add up**. The profile said reps only read subscriptions, but a permission set from project 02 added edit and delete, so **reps could change the MRR they are measured by**, the dates that trigger the stalled-deal alert, the migration key and the inputs of the lead score. Agents could backdate a case's opening and turn a breached SLA into a met one.
 
-**Findings** (matrix 23 of 34 on 2026-12-10, before the fix): the subscription became read-only for reps; 10 fields (migration key, stage-entry date, stalled-alert mark, score inputs) became read-only for reps, while the Flows that maintain them run in system context; opening, closing and the migration key became read-only for agents; leadership now gets project 14's score read set when it exists in the org. Earlier: REST re-runs case assignment on update unless `Sforce-Auto-Assign: false`; retrieving rule containers pulled the org's sample rules with the admin's e-mail; reports rounded averages to the field's scale; Salesforce silently enables 2 permissions on every profile. Continuous deployment never ran: the `SF_AUTH_URL` secret was never created, and the job skipped while showing success.
+**Findings** (matrix 23 of 34 on 2026-12-10, **34 of 34** after the fix was deployed): the subscription became read-only for reps; 10 fields (migration key, stage-entry date, stalled-alert mark, score inputs) became read-only for reps, while the Flows that maintain them run in system context; opening, closing and the migration key became read-only for agents; leadership now gets project 14's score read set when it exists in the org. Earlier: REST re-runs case assignment on update unless `Sforce-Auto-Assign: false`; retrieving rule containers pulled the org's sample rules with the admin's e-mail; reports rounded averages to the field's scale; Salesforce silently enables 2 permissions on every profile. Continuous deployment never ran: the `SF_AUTH_URL` secret was never created, and the job skipped while showing success.
 
 **Service baseline**, 2,133 cases loaded with zero failures: SLA met in 30.2% (urgent) to 97.0% (low); average rating 3.49.
 

@@ -66,7 +66,7 @@ A diretoria lê todos os campos. Quando o projeto 14 criou os campos de score, s
 | O retrieve trouxe as regras de exemplo da org, com o e-mail do administrador | diff do retrieve | o manifesto lista as regras pelo nome; teste barra o contêiner |
 | O relatório arredondava a nota média para a escala do campo | 3,46 virava 3 | fórmula de resumo com 2 casas |
 | O Salesforce liga 2 permissões em todo perfil | retrieve do perfil | o teste lista a permissão exata de cada perfil |
-| **O vendedor mudava o MRR, o status e apagava assinatura** | matriz de 10/12/2026: 23 de 28 | o conjunto `NovaTech_Vendas` (projeto 02) somava escrita ao "ler" do perfil; passou a só ler, com teste nos dois projetos |
+| **O vendedor mudava o MRR, o status e apagava assinatura** | matriz de 10/12/2026: 23 de 28 | o conjunto `NovaTech_Vendas` (projeto 02) somava escrita ao "ler" do perfil; passou a só ler, com teste nos dois projetos; implantado, e a matriz deu 34 de 34 |
 | **O vendedor editava a chave da migração, a data de entrada na etapa, a marca do alerta de parada e as entradas do score** | varredura de 10/12/2026: 23 de 34 na matriz com as perguntas novas | 10 campos só leitura no `NovaTech_Vendas`; os Flows que gravam as datas rodam no contexto do sistema |
 | **O atendente editava a abertura do caso, base do SLA** | a mesma varredura | abertura, fechamento e chave só leitura no `NovaTech_Suporte` |
 | **A diretoria não lia faixa e motivos do score** | a mesma matriz | decisão 9 |
