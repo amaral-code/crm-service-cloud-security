@@ -202,3 +202,12 @@ def test_nenhum_email_ou_usuario_fixo():
         texto = p.read_text(encoding="utf-8")
         assert not re.search(r"[\w.+-]+@[\w-]+\.(com|br|org|net)\b", texto), p.name
         assert "<runningUser>" not in texto
+
+
+@pytest.mark.parametrize("campo", ["Case.Aberto_em__c", "Case.Fechado_em__c", "Case.ID_NovaTech__c"])
+def test_atendente_nao_mexe_no_que_mede_o_sla(campo):
+    # abertura e fechamento são a base do SLA: voltar a abertura transformava estourado em cumprido.
+    # A chave é da migração. Achado pela varredura de acesso em 10/12/2026
+    campos = {f.find("m:field", NS).text: f for f in ler("permissionsets/NovaTech_Suporte.permissionset-meta.xml")
+              .findall("m:fieldPermissions", NS)}
+    assert (campos[campo].find("m:readable", NS).text, campos[campo].find("m:editable", NS).text) == ("true", "false")

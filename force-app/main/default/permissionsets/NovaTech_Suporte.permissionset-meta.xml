@@ -37,7 +37,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Case.Aberto_em__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -47,7 +47,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Case.Fechado_em__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -57,7 +57,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Case.ID_NovaTech__c</field>
         <readable>true</readable>
     </fieldPermissions>
