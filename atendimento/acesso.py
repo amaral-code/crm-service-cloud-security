@@ -50,6 +50,14 @@ CASOS = [
     Caso("Vendedor não muda o status da assinatura", VENDEDOR_NORTE, "campo:Assinatura__c.Status__c", "lê"),
     Caso("Vendedor não apaga assinatura", VENDEDOR_NORTE, "apaga:Assinatura__c", "não apaga"),
     Caso("Ninguém do suporte apaga caso", "NT-SUP-01", "apaga:Case", "não apaga"),
+    # achados pela varredura: quem é medido por um número não pode mexer no que o calcula
+    Caso("Vendedor não muda a chave da migração", VENDEDOR_NORTE, "campo:Account.ID_NovaTech__c", "lê"),
+    Caso("Vendedor não muda a data de entrada na etapa", VENDEDOR_NORTE, "campo:Opportunity.Entrou_na_Etapa_em__c", "lê"),
+    Caso("Vendedor não apaga a marca do alerta de parada", VENDEDOR_NORTE,
+         "campo:Opportunity.Alerta_Parada_Enviado_em__c", "lê"),
+    Caso("Vendedor não muda as entradas do score", VENDEDOR_NORTE, "campo:Lead.Visitas_ao_Site__c", "lê"),
+    Caso("Atendente não muda a abertura do caso (base do SLA)", "NT-SUP-04", "campo:Case.Aberto_em__c", "lê"),
+    Caso("Atendente não muda a chave da migração do caso", "NT-SUP-04", "campo:Case.ID_NovaTech__c", "lê"),
     # campos que o projeto 14 criou depois: a diretoria lê todos os campos
     Caso("Diretoria lê os motivos do score do lead", "NT-DIR-02", "campo:Lead.Motivos_do_Score__c", "lê"),
     Caso("Diretoria lê a faixa do score do lead", "NT-DIR-02", "campo:Lead.Faixa_do_Score__c", "lê"),

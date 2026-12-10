@@ -78,7 +78,7 @@ def test_todos_os_papeis_dos_vendedores_existem():
 
 
 def test_matriz_cobre_os_tres_times_e_os_tres_niveis():
-    assert len(acesso.CASOS) == 28
+    assert len(acesso.CASOS) == 34
     assert {c.esperado for c in acesso.CASOS} == {"edita", "lê", "não lê", "não apaga"}
     assert {c.usuario[:6] for c in acesso.CASOS} >= {"REP-00", "NT-DIR", "NT-SUP"}
 
@@ -87,7 +87,7 @@ def test_matriz_marca_o_que_nao_bate(monkeypatch, tmp_path):
     reais = ["não lê"] + [c.esperado for c in acesso.CASOS[1:]]
     monkeypatch.setattr(acesso, "medir", lambda org, pasta: list(zip(acesso.CASOS, reais)))
     texto = acesso.matriz_md("org", tmp_path)
-    assert "**27 de 28 batem" in texto and texto.count("| **não** |") == 1
+    assert "**33 de 34 batem" in texto and texto.count("| **não** |") == 1
 
 
 def test_lista_soql_escapa_aspa():
