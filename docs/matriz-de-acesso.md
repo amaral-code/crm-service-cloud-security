@@ -1,8 +1,8 @@
 # Matriz de acesso
 
-Perguntado à org em 02/12/2026 por `python -m atendimento acesso`: `UserRecordAccess` para registros, `ObjectPermissions` e `FieldPermissions` (dos conjuntos do usuário, inclusive o do perfil) para objetos e campos.
+Perguntado à org em 10/12/2026 por `python -m atendimento acesso`: `UserRecordAccess` para registros, `ObjectPermissions` e `FieldPermissions` (dos conjuntos do usuário, inclusive o do perfil) para objetos e campos.
 
-**22 de 22 batem com a especificação.**
+**23 de 28 batem com a especificação.**
 
 | Pergunta | Usuário | Esperado | Na org | Bate |
 | --- | --- | --- | --- | :---: |
@@ -28,3 +28,9 @@ Perguntado à org em 02/12/2026 por `python -m atendimento acesso`: `UserRecordA
 | Diretoria vê o MRR, sem editar | Marina Albuquerque (CEO) | lê | lê | sim |
 | Suporte edita a nota de satisfação | Bruna Costa (atendente) | edita | edita | sim |
 | Vendas lê a nota de satisfação, sem editar | Pietra Rezende (vendas, Norte) | lê | lê | sim |
+| Vendedor não muda o MRR da assinatura | Pietra Rezende (vendas, Norte) | lê | edita | **não** |
+| Vendedor não muda o status da assinatura | Pietra Rezende (vendas, Norte) | lê | edita | **não** |
+| Vendedor não apaga assinatura | Pietra Rezende (vendas, Norte) | não apaga | apaga | **não** |
+| Ninguém do suporte apaga caso | Fernando Lopes (supervisor) | não apaga | não apaga | sim |
+| Diretoria lê os motivos do score do lead | Ricardo Teixeira (diretor comercial) | lê | não lê | **não** |
+| Diretoria lê a faixa do score do lead | Ricardo Teixeira (diretor comercial) | lê | não lê | **não** |

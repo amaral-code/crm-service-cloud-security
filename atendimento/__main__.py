@@ -1,6 +1,7 @@
 """python -m atendimento usuarios --org ALIAS   cria suporte e diretoria e põe os vendedores no lugar
 python -m atendimento casos --org ALIAS      carrega os 2.133 chamados como Casos
-python -m atendimento acesso --org ALIAS     gera docs/matriz-de-acesso.md (quem lê e edita o quê)"""
+python -m atendimento acesso --org ALIAS     gera docs/matriz-de-acesso.md (quem lê e edita o quê); sai com 1 se não bater
+python -m atendimento varredura --org ALIAS  gera docs/varredura-de-acesso.md (tudo o que cada pessoa pode)"""
 import argparse
 from pathlib import Path
 
@@ -42,7 +43,7 @@ def carregar_casos(org: str, pasta: Path, dados) -> dict:
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m atendimento", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("comando", choices=["usuarios", "casos", "acesso"])
+    p.add_argument("comando", choices=["usuarios", "casos", "acesso", "varredura"])
     p.add_argument("--org", required=True)
     a = p.parse_args(argv)
     pasta = RAIZ / "saida"
@@ -51,10 +52,18 @@ def main(argv=None):
         print(f"{len(ids)} usuários NovaTech no lugar")
     elif a.comando == "casos":
         print(carregar_casos(a.org, pasta, generate(Config())))
+    elif a.comando == "varredura":
+        from . import acesso
+        (RAIZ / "docs/varredura-de-acesso.md").write_text(acesso.varredura_md(a.org, pasta), encoding="utf-8", newline="\n")
+        print("docs/varredura-de-acesso.md gravado")
     else:
         from . import acesso
-        (RAIZ / "docs/matriz-de-acesso.md").write_text(acesso.matriz_md(a.org, pasta), encoding="utf-8", newline="\n")
+        texto = acesso.matriz_md(a.org, pasta)
+        (RAIZ / "docs/matriz-de-acesso.md").write_text(texto, encoding="utf-8", newline="\n")
         print("docs/matriz-de-acesso.md gravado")
+        if "| **não** |" in texto:
+            print("a org não bate com a especificação")
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

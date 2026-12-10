@@ -17,8 +17,8 @@ from .cli import consulta
 class Caso:
     pergunta: str
     usuario: str          # FederationIdentifier
-    alvo: str             # chave para achar o registro, ou "obj:Objeto" ou "campo:Objeto.Campo"
-    esperado: str         # "edita", "lê", "não lê"
+    alvo: str             # chave do registro, "obj:Objeto", "apaga:Objeto" ou "campo:Objeto.Campo"
+    esperado: str         # "edita", "lê", "não lê"; em "apaga:", "apaga" ou "não apaga"
 
 
 VENDEDOR_NORTE, COLEGA_NORTE, VENDEDOR_SUL = "REP-000005", "REP-000009", "REP-000004"
@@ -45,6 +45,14 @@ CASOS = [
     Caso("Diretoria vê o MRR, sem editar", "NT-DIR-01", "campo:Account.MRR_Ativo__c", "lê"),
     Caso("Suporte edita a nota de satisfação", "NT-SUP-04", "campo:Case.Nota_de_Satisfacao__c", "edita"),
     Caso("Vendas lê a nota de satisfação, sem editar", VENDEDOR_NORTE, "campo:Case.Nota_de_Satisfacao__c", "lê"),
+    # 10/12/2026: o MRR da conta é o resumo das assinaturas; quem é medido por ele não pode mexer nelas
+    Caso("Vendedor não muda o MRR da assinatura", VENDEDOR_NORTE, "campo:Assinatura__c.MRR__c", "lê"),
+    Caso("Vendedor não muda o status da assinatura", VENDEDOR_NORTE, "campo:Assinatura__c.Status__c", "lê"),
+    Caso("Vendedor não apaga assinatura", VENDEDOR_NORTE, "apaga:Assinatura__c", "não apaga"),
+    Caso("Ninguém do suporte apaga caso", "NT-SUP-01", "apaga:Case", "não apaga"),
+    # campos que o projeto 14 criou depois: a diretoria lê todos os campos
+    Caso("Diretoria lê os motivos do score do lead", "NT-DIR-02", "campo:Lead.Motivos_do_Score__c", "lê"),
+    Caso("Diretoria lê a faixa do score do lead", "NT-DIR-02", "campo:Lead.Faixa_do_Score__c", "lê"),
 ]
 
 
@@ -86,6 +94,11 @@ def medir(org: str, pasta: Path) -> list[tuple[Caso, str]]:
             r = consulta(org, f"SELECT PermissionsRead, PermissionsEdit FROM ObjectPermissions WHERE SobjectType = '{obj}' "
                               f"AND ParentId IN {conjuntos}", pasta)
             real = _nivel(any(x["PermissionsRead"] for x in r), any(x["PermissionsEdit"] for x in r))
+        elif c.alvo.startswith("apaga:"):
+            obj = c.alvo[6:]
+            r = consulta(org, f"SELECT PermissionsDelete FROM ObjectPermissions WHERE SobjectType = '{obj}' "
+                              f"AND ParentId IN {conjuntos}", pasta)
+            real = "apaga" if any(x["PermissionsDelete"] for x in r) else "não apaga"
         elif c.alvo.startswith("campo:"):
             campo = c.alvo[6:]
             r = consulta(org, f"SELECT PermissionsRead, PermissionsEdit FROM FieldPermissions WHERE Field = '{campo}' "
@@ -119,4 +132,62 @@ def matriz_md(org: str, pasta: Path) -> str:
     for c, real in resultado:
         linhas.append(f"| {c.pergunta} | {NOMES.get(c.usuario, c.usuario)} | {c.esperado} | {real} | "
                       f"{'sim' if c.esperado == real else '**não**'} |")
+    return "\n".join(linhas) + "\n"
+
+
+# a matriz pergunta o que a especificação espera; a varredura mostra o que ninguém perguntou
+PERSONAS = {"NT-SUP-04": "atendente", "NT-SUP-01": "supervisor", "REP-000005": "vendedor",
+            "NT-DIR-02": "diretor comercial", "NT-DIR-01": "CEO"}
+OBJETOS = ("Account", "Contact", "Lead", "Opportunity", "Case", "Assinatura__c", "Quote", "Product2")
+
+
+def varrer(org: str, pasta: Path) -> dict[str, dict]:
+    """Para cada pessoa: o que ela faz em cada objeto e quais campos customizados ela lê e edita."""
+    out = {}
+    for fid, papel in PERSONAS.items():
+        u = consulta(org, f"SELECT Id FROM User WHERE FederationIdentifier = '{fid}'", pasta)[0]["Id"]
+        conjuntos = f"(SELECT PermissionSetId FROM PermissionSetAssignment WHERE AssigneeId = '{u}')"
+        nomes = sorted(r["PermissionSet"]["Name"] for r in consulta(
+            org, f"SELECT PermissionSet.Name, PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment "
+                 f"WHERE AssigneeId = '{u}' AND PermissionSet.IsOwnedByProfile = false", pasta))
+        lista = ",".join(f"'{o}'" for o in OBJETOS)
+        objetos = {}
+        for r in consulta(org, "SELECT SobjectType, PermissionsRead, PermissionsCreate, PermissionsEdit, PermissionsDelete, "
+                               "PermissionsViewAllRecords, PermissionsModifyAllRecords FROM ObjectPermissions "
+                               f"WHERE SobjectType IN ({lista}) AND ParentId IN {conjuntos}", pasta):
+            a = objetos.setdefault(r["SobjectType"], set())
+            for k, letra in (("Read", "L"), ("Create", "C"), ("Edit", "E"), ("Delete", "A"),
+                             ("ViewAllRecords", "Vt"), ("ModifyAllRecords", "Mt")):
+                if r["Permissions" + k]:
+                    a.add(letra)
+        campos = {}
+        for r in consulta(org, "SELECT Field, PermissionsRead, PermissionsEdit FROM FieldPermissions "
+                               f"WHERE SobjectType IN ({lista}) AND ParentId IN {conjuntos}", pasta):
+            if "__c" in r["Field"] and r["PermissionsRead"]:
+                campos[r["Field"]] = "edita" if (r["PermissionsEdit"] or campos.get(r["Field"]) == "edita") else "lê"
+        out[fid] = {"papel": papel, "conjuntos": nomes,
+                    "objetos": {o: "".join(x for x in ("L", "C", "E", "A", "Vt", "Mt") if x in v)
+                                for o, v in sorted(objetos.items()) if v},
+                    "campos": dict(sorted(campos.items()))}
+    return out
+
+
+def varredura_md(org: str, pasta: Path) -> str:
+    v = varrer(org, pasta)
+    linhas = ["# Varredura de acesso", "",
+              f"Perguntado à org em {date.today():%d/%m/%Y} por `python -m atendimento varredura`. A matriz responde "
+              "as perguntas da especificação; esta lista **tudo** o que cada pessoa pode fazer nos objetos da NovaTech, "
+              "para aparecer no diff o que outro projeto abriu sem ninguém perguntar.", "",
+              "L lê, C cria, E edita, A apaga, Vt vê todos, Mt modifica todos.", "",
+              "| Objeto | " + " | ".join(p["papel"] for p in v.values()) + " |",
+              "| --- |" + " :---: |" * len(v)]
+    for o in OBJETOS:
+        linhas.append(f"| {o} | " + " | ".join(p["objetos"].get(o, "") or "nada" for p in v.values()) + " |")
+    todos = sorted({c for p in v.values() for c in p["campos"]})
+    linhas += ["", "## Campos customizados", "", "| Campo | " + " | ".join(p["papel"] for p in v.values()) + " |",
+               "| --- |" + " :---: |" * len(v)]
+    for c in todos:
+        linhas.append(f"| `{c}` | " + " | ".join(p["campos"].get(c, "não lê") for p in v.values()) + " |")
+    linhas += ["", "## Conjuntos de permissões atribuídos", ""]
+    linhas += [f"- {p['papel']}: {', '.join(p['conjuntos']) or 'nenhum'}" for p in v.values()]
     return "\n".join(linhas) + "\n"
